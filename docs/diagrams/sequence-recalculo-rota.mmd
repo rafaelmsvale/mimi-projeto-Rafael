@@ -1,0 +1,30 @@
+sequenceDiagram
+    actor Operador
+    participant Web as Web App
+    participant Gateway as API Gateway
+    participant API as API Backend
+    participant Route as Route Engine
+    participant Adapter as Map Provider Adapter
+    participant Cache as Redis Cache
+    participant Maps as Provedor de Mapas
+    participant DB as PostgreSQL
+
+    Operador->>Web: Solicita recálculo de rota
+    Web->>Gateway: POST /routes/recalculate
+    Gateway->>API: Requisição autenticada
+    API->>Route: Solicita cálculo
+    Route->>Adapter: calculate(request)
+    Adapter->>Maps: Consulta rota
+    alt Provedor disponível
+        Maps-->>Adapter: Rota calculada
+        Adapter->>Cache: Salva rota recente
+    else Falha ou timeout
+        Adapter->>Cache: Busca última rota válida
+        Cache-->>Adapter: Rota em modo degradado
+    end
+    Adapter-->>Route: Retorna rota
+    Route->>DB: Persiste decisão
+    Route-->>API: Resultado
+    API-->>Gateway: Resposta
+    Gateway-->>Web: Rota atualizada
+    Web-->>Operador: Exibe nova rota

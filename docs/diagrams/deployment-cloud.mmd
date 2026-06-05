@@ -1,0 +1,48 @@
+flowchart TB
+    user[Usuários]
+    dns[DNS + HTTPS]
+    gateway[API Gateway]
+
+    subgraph paas[PaaS / Containers Gerenciados]
+        web[Web App]
+        api1[API Backend Replica 1]
+        api2[API Backend Replica 2]
+        route1[Route Engine Replica 1]
+        route2[Route Engine Replica 2]
+        worker1[Event Worker 1]
+        worker2[Event Worker 2]
+    end
+
+    subgraph managed[Serviços Gerenciados]
+        db[(PostgreSQL)]
+        redis[(Redis)]
+        broker[(Message Broker)]
+        logs[Observabilidade]
+        secrets[Secret Manager]
+    end
+
+    external[APIs Externas]
+
+    user --> dns
+    dns --> web
+    web --> gateway
+    gateway --> api1
+    gateway --> api2
+    api1 --> route1
+    api2 --> route2
+    route1 --> redis
+    route2 --> redis
+    api1 --> db
+    api2 --> db
+    broker --> worker1
+    broker --> worker2
+    worker1 --> api1
+    worker2 --> api2
+    route1 --> external
+    route2 --> external
+    api1 --> logs
+    api2 --> logs
+    route1 --> logs
+    worker1 --> logs
+    api1 --> secrets
+    route1 --> secrets

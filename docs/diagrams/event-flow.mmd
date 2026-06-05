@@ -1,0 +1,19 @@
+flowchart LR
+    gps[Dispositivo GPS]
+    gateway[API Gateway]
+    api[API Backend]
+    broker[(Message Broker)]
+    worker[Event Worker]
+    route[Route Engine]
+    db[(PostgreSQL)]
+    notif[Notificação]
+    dlq[(Dead Letter Queue)]
+
+    gps -->|POST /events/gps| gateway
+    gateway --> api
+    api -->|publica evento| broker
+    broker --> worker
+    worker -->|valida e normaliza| route
+    route -->|atualiza rota/status| db
+    worker -->|envia alerta se necessário| notif
+    worker -->|erro persistente| dlq

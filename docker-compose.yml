@@ -1,0 +1,37 @@
+services:
+  logitrack-api:
+    build: ./src
+    container_name: logitrack-api
+    ports:
+      - "8000:8000"
+    environment:
+      - APP_ENV=local
+      - MAP_PRIMARY_PROVIDER=google-maps
+      - MAP_FALLBACK_PROVIDER=open-street-map
+    depends_on:
+      - redis
+      - postgres
+      - rabbitmq
+
+  redis:
+    image: redis:7-alpine
+    container_name: logitrack-redis
+    ports:
+      - "6379:6379"
+
+  postgres:
+    image: postgres:16-alpine
+    container_name: logitrack-postgres
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_USER: logitrack
+      POSTGRES_PASSWORD: logitrack
+      POSTGRES_DB: logitrack
+
+  rabbitmq:
+    image: rabbitmq:3-management-alpine
+    container_name: logitrack-rabbitmq
+    ports:
+      - "5672:5672"
+      - "15672:15672"
