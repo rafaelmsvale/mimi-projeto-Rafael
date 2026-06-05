@@ -73,62 +73,6 @@ Na **Fase 4**, o projeto evolui de uma arquitetura conceitual para um dossiê ar
 
 ## 5. Diagrama C4 de Containers em Mermaid
 
-```mermaid
-flowchart LR
-    operador[Operador Logístico]
-    motorista[Motorista]
-    cliente[Cliente Corporativo]
-
-    subgraph cloud[Ambiente Cloud - LogiTrack]
-        web[Web App\nReact / TypeScript]
-        gateway[API Gateway\nAuth + Rate Limit + Roteamento]
-        api[API Backend\nFastAPI / REST]
-        route[Route Engine\nServiço de Domínio]
-        adapter[Map Provider Adapter\nCircuit Breaker + Fallback]
-        worker[Event Worker\nProcessamento Assíncrono]
-        broker[(Message Broker\nRabbitMQ / AMQP)]
-        cache[(Route Cache\nRedis)]
-        db[(Banco de Dados\nPostgreSQL)]
-        obs[Observabilidade\nLogs + Métricas + Tracing]
-    end
-
-    maps[Google Maps API]
-    osm[OpenStreetMap API]
-    erp[ERP / Pedidos]
-    notif[SMS / Push Provider]
-    gps[Dispositivos GPS / IoT]
-
-    operador -->|HTTPS| web
-    motorista -->|HTTPS| web
-    web -->|HTTPS| gateway
-    gateway -->|REST interno| api
-    api -->|HTTP interno| route
-    route -->|porta IMapProvider| adapter
-    adapter -->|provedor primário| maps
-    adapter -->|fallback| osm
-    adapter -->|leitura/escrita| cache
-    api -->|SQL| db
-    route -->|SQL| db
-    gps -->|eventos GPS| broker
-    broker -->|AMQP| worker
-    worker -->|atualiza rota/status| api
-    api -->|valida despacho| erp
-    api -->|envia alertas| notif
-    notif -->|notificação| cliente
-    notif -->|notificação| motorista
-    api --> obs
-    route --> obs
-    adapter --> obs
-    worker --> obs
-```
-
-### Leitura do diagrama
-
-O usuário acessa o sistema pelo Web App. As chamadas entram pelo **API Gateway**, que centraliza autenticação, rate limit, roteamento e proteção da borda. A **API Backend** coordena os casos de uso e chama o **Route Engine** para cálculo e recálculo de rotas.
-
-O Route Engine não conhece detalhes de infraestrutura. Ele depende de uma porta de integração com mapas. A implementação concreta fica no **Map Provider Adapter**, que decide entre provedor primário, provedor secundário ou cache. Eventos de GPS entram pelo **Message Broker** e são processados por workers, evitando que picos de telemetria prejudiquem a API principal.
-
----
 
 ## 6. Decisões arquiteturais principais
 
